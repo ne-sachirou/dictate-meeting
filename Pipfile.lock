@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "4b796491cf1149bf2a2949361c886ef5a359c03884390631f7437ef5da57210d"
+            "sha256": "446eea633c7fe9d8d481649e30001d2c18bee2aa930772536b4453804b5ce904"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -659,11 +659,12 @@
         },
         "filelock": {
             "hashes": [
-                "sha256:21decfec02f116ed4c954433cdb31f28c3b346b784543177b6d7059da2702ee9",
-                "sha256:7e7da24d3ac39268b0f156e56870001de44886318f092f9d851e692f7114d6dd"
+                "sha256:143407310acf479e82d88068e3b9a6486f45fb410c0ed8729fe7359eaabeb6f1",
+                "sha256:f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979"
             ],
+            "index": "pypi",
             "markers": "python_version >= '3.11'",
-            "version": "==4.2.12"
+            "version": "==4.3.0"
         },
         "fonttools": {
             "hashes": [
