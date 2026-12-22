@@ -4,7 +4,7 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [packages]
-transformers = ">=4.41"
+transformers = ">=5.25.0"
 torch = "*"
 torchaudio = "*"
 soundfile = "*"
