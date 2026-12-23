@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import torch
-import torchaudio
+import soundfile as sf
 from pyannote.audio import Pipeline
 from transformers import pipeline
 
@@ -73,7 +73,8 @@ def require_hf_token(cli_token: str | None) -> str:
 
 
 def load_audio(wav_path: Path) -> tuple[torch.Tensor, int]:
-    waveform, sample_rate = torchaudio.load(str(wav_path))
+    audio, sample_rate = sf.read(wav_path, dtype="float32", always_2d=True)
+    waveform = torch.from_numpy(audio.T.copy())
     return waveform, sample_rate
 
 
@@ -89,10 +90,26 @@ def diarize(
     if torch.cuda.is_available():
         diarization_pipeline.to(torch.device("cuda"))
 
-    diarization_result = diarization_pipeline(
-        {"waveform": waveform, "sample_rate": sample_rate},
-        num_speakers=2,  # NOTE: 會議には常に2人が參加してゐるを假定してゐる
-    )
+    audio_file = {"waveform": waveform, "sample_rate": sample_rate}
+    try:
+        diarization_result = diarization_pipeline(
+            audio_file,
+            num_speakers=2,  # NOTE: 會議には常に2人が參加してゐるを假定してゐる
+        )
+    except RuntimeError as error:
+        if "could not create a primitive" not in str(error).lower():
+            raise
+
+        # Retry without oneDNN after its CPU LSTM backend fails to create a primitive.
+        mkldnn_enabled = torch.backends.mkldnn.enabled
+        try:
+            torch.backends.mkldnn.enabled = False
+            diarization_result = diarization_pipeline(
+                audio_file,
+                num_speakers=2,
+            )
+        finally:
+            torch.backends.mkldnn.enabled = mkldnn_enabled
     diarization = getattr(diarization_result, "speaker_diarization", diarization_result)
 
     segments: list[Segment] = []

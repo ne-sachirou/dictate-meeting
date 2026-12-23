@@ -26,6 +26,5 @@ set +x
 HF_TOKEN="$(echo "$云々" | openssl enc -d -aes-256-cbc -pbkdf2 -base64 -pass 'pass:云々')"
 set -x
 export HF_TOKEN
-export DYLD_LIBRARY_PATH="/opt/homebrew/opt/ffmpeg@9/lib:${DYLD_LIBRARY_PATH:-}"
 mise exec -- uv run python dictate.py meeting.wav
 ```
