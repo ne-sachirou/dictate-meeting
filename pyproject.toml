@@ -1,2 +1,21 @@
+[project]
+name = "dictate-meeting"
+version = "0.1.0"
+description = "Japanese meeting transcription with speaker diarization"
+requires-python = ">=3.15"
+dependencies = [
+    "transformers>=5.25.0",
+    "torch",
+    "torchaudio",
+    "soundfile",
+    "requests",
+    "huggingface-hub>=2.4,<3",
+    "pyannote-audio>=3.1",
+    "torchcodec",
+]
+
+[tool.uv]
+package = false
+
 [tool.black]
 line-length = 120
