@@ -7,6 +7,14 @@ mise install
 mise exec -- uv sync
 ```
 
+Black と flake8 は開發依存として `uv sync` でインストールされます。整形と檢查は以下のコマンドで行へます:
+
+```sh
+mise exec -- uv run black .
+mise exec -- uv run black --check .
+mise exec -- uv run flake8 .
+```
+
 呼び出し方:
 
 ```sh

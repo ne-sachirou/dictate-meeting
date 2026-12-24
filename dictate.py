@@ -72,6 +72,14 @@ def require_hf_token(cli_token: str | None) -> str:
     return token
 
 
+def get_inference_device() -> torch.device:
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
 def load_audio(wav_path: Path) -> tuple[torch.Tensor, int]:
     audio, sample_rate = sf.read(wav_path, dtype="float32", always_2d=True)
     waveform = torch.from_numpy(audio.T.copy())
@@ -87,8 +95,9 @@ def diarize(
         "pyannote/speaker-diarization-community-1",
         token=hf_token,
     )
-    if torch.cuda.is_available():
-        diarization_pipeline.to(torch.device("cuda"))
+    device = get_inference_device()
+    if device.type != "cpu":
+        diarization_pipeline.to(device)
 
     audio_file = {"waveform": waveform, "sample_rate": sample_rate}
     try:
@@ -141,8 +150,14 @@ def slice_waveform(
 
 
 def build_asr_pipeline() -> tuple:
-    device = 0 if torch.cuda.is_available() else -1
-    torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+    torch_device = get_inference_device()
+    if torch_device.type == "cuda":
+        device = 0
+    elif torch_device.type == "cpu":
+        device = -1
+    else:
+        device = torch_device
+    torch_dtype = torch.float16 if torch_device.type in {"cuda", "mps"} else torch.float32
     asr = pipeline(
         "automatic-speech-recognition",
         model="kotoba-tech/kotoba-whisper-v2.2",
